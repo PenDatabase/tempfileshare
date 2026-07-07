@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TempFileShare</title>
+  <style>
+    :root {
+      --bg: #f3f0ea;
+      --surface: rgba(255, 252, 247, 0.94);
+      --surface-strong: #ffffff;
+      --text: #18212f;
+      --muted: #667085;
+      --accent: #0f766e;
+      --accent-deep: #134e4a;
+      --line: rgba(24, 33, 47, 0.1);
+      --shadow: 0 20px 60px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(15, 118, 110, 0.18), transparent 24%),
+        radial-gradient(circle at 90% 12%, rgba(251, 191, 36, 0.16), transparent 22%),
+        linear-gradient(180deg, #fcfbf8 0%, var(--bg) 100%);
+      padding: 20px;
+    }
+
+    .shell {
+      width: min(960px, 100%);
+      min-height: calc(100vh - 40px);
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      padding: 22px;
+      background: rgba(255, 250, 244, 0.92);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .intro {
+      padding: 12px 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 118, 110, 0.16);
+      background: rgba(15, 118, 110, 0.07);
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      line-height: 0.96;
+      letter-spacing: -0.06em;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 52ch;
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .mini-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .mini {
+      padding: 14px 14px 12px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .mini strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.94rem;
+    }
+
+    .mini span {
+      display: block;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.93rem;
+    }
+
+    .panel {
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.96));
+      border: 1px solid var(--line);
+    }
+
+    .dropzone {
+      min-height: 270px;
+      border: 1.5px dashed rgba(15, 118, 110, 0.28);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at top, rgba(15, 118, 110, 0.08), transparent 42%),
+        linear-gradient(180deg, rgba(15, 118, 110, 0.05), rgba(15, 118, 110, 0.015));
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      display: grid;
+      place-items: center;
+      gap: 14px;
+      user-select: none;
+    }
+
+    .dropzone:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(15, 118, 110, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .dropzone-inner {
+      max-width: 26ch;
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+    }
+
+    .icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--accent-deep);
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    .dropzone h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .dropzone p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .actions {
+      margin-top: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .button {
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-deep));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(15, 118, 110, 0.24);
+      transition: transform 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result {
+      margin-top: 14px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      min-height: 96px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        min-height: auto;
+      }
+
+      .card {
+        grid-template-columns: 1fr;
+      }
+
+      .intro {
+        padding: 4px 4px 0;
+      }
+
+      .mini-row {
+        grid-template-columns: 1fr;
+      }
+
+      .dropzone {
+        min-height: 240px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 14px;
+        border-radius: 22px;
+      }
+
+      .panel {
+        padding: 12px;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 11vw, 3rem);
+      }
+
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card">
+      <div class="intro">
+        <span class="eyebrow">TempFileShare</span>
+        <h1>Fast, simple file uploads.</h1>
+        <p class="lede">
+          Drop a file, upload it, and get the storage key back immediately. The layout stays clean on a laptop and collapses neatly on mobile.
+        </p>
+
+        <div class="mini-row" aria-label="How it works">
+          <div class="mini">
+            <strong>1. Pick a file</strong>
+            <span>Click the card or drag a file onto it.</span>
+          </div>
+          <div class="mini">
+            <strong>2. Send it</strong>
+            <span>The browser posts multipart form data to the API.</span>
+          </div>
+          <div class="mini">
+            <strong>3. Read the key</strong>
+            <span>The result area shows the returned storage path.</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel">
+      <form id="upload-form">
+        <input id="file-input" name="file" type="file" aria-label="Choose a file to upload" />
+        <label class="dropzone" id="dropzone" for="file-input">
+          <div class="dropzone-inner">
+            <div class="icon">↑</div>
+            <div>
+              <h2>Drop a file here</h2>
+              <p>or click to browse your computer</p>
+            </div>
+          </div>
+        </label>
+
+        <div class="actions">
+          <div class="meta">
+            <span><strong id="file-name">No file selected</strong></span>
+            <span>One file at a time</span>
+          </div>
+          <div class="button-row">
+            <button class="button" type="submit" id="submit-btn">Upload file</button>
+            <span class="status-line">Best for small, temporary sharing.</span>
+          </div>
+        </div>
+      </form>
+
+      <div class="result" id="result">Waiting for upload...</div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("upload-form");
+    const fileInput = document.getElementById("file-input");
+    const fileName = document.getElementById("file-name");
+    const dropzone = document.getElementById("dropzone");
+    const result = document.getElementById("result");
+    const submitBtn = document.getElementById("submit-btn");
+
+    const updateFileName = () => {
+      fileName.textContent = fileInput.files[0] ? fileInput.files[0].name : "No file selected";
+    };
+
+    fileInput.addEventListener("change", updateFileName);
+
+    dropzone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("dragover");
+
+      if (event.dataTransfer.files.length > 0) {
+        const transfer = new DataTransfer();
+        transfer.items.add(event.dataTransfer.files[0]);
+        fileInput.files = transfer.files;
+        updateFileName();
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!fileInput.files.length) {
+        result.textContent = "Pick a file before uploading.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      submitBtn.disabled = true;
+      result.textContent = "Uploading...";
+
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        const contentType = response.headers.get("content-type") || "";
+        const rawBody = await response.text();
+        const payload = contentType.includes("application/json") ? JSON.parse(rawBody) : rawBody;
+
+        if (!response.ok) {
+          throw new Error(typeof payload === "string" ? payload : JSON.stringify(payload));
+        }
+
+        result.textContent = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+      } catch (error) {
+        result.textContent = "Upload failed:\n" + error.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
